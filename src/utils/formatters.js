@@ -1,9 +1,19 @@
-export function getTodayIsoDate() {
+export function getTodayIsoDate(resetHour = 5, resetMinute = 30) {
   const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  const activeCycleDate = new Date(now);
+
+  const isBeforeReset =
+    now.getHours() < resetHour ||
+    (now.getHours() === resetHour && now.getMinutes() < resetMinute);
+
+  if (isBeforeReset) {
+    activeCycleDate.setDate(activeCycleDate.getDate() - 1);
+  }
+
+  const year = activeCycleDate.getFullYear();
+  const month = String(activeCycleDate.getMonth() + 1).padStart(2, '0');
+  const day = String(activeCycleDate.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 export function shiftIsoDate(isoDate, days) {
