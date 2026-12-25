@@ -10,6 +10,7 @@ import {
   TrendingUp,
   Trophy,
 } from 'lucide-react';
+import { useAuthStore } from '../../store/authStore';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import GlassCard from '../../components/common/GlassCard';
@@ -27,7 +28,11 @@ import { questService } from '../../services/questService';
 import { useUiStore } from '../../store/uiStore';
 import { formatDateTime, formatTimeShort } from '../../utils/formatters';
 
+
 export default function DashboardPage() {
+  const settings = useAuthStore((s) => s.settings);
+const resetTimeLabel = formatTimeShort(settings?.cycleResetTime || '05:30:00');
+
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -188,14 +193,14 @@ export default function DashboardPage() {
         </GlassCard>
 
         <GlassCard className="p-4">
-          <p className="text-xs text-txt-secondary">Daily XP Earned / Lost</p>
-          <div className="mt-1.5 flex items-center gap-2 font-display text-lg font-bold">
-            <span className="text-status-success">+{todayStats.dailyXpEarned}</span>
-            <span className="text-txt-secondary">/</span>
-            <span className="text-status-danger">-{todayStats.dailyXpDeducted}</span>
-          </div>
-          <p className="mt-1 text-xs text-txt-secondary">Current 05:30 cycle</p>
-        </GlassCard>
+  <p className="text-xs text-txt-secondary">Daily XP Earned / Lost</p>
+  <div className="mt-1.5 flex items-center gap-2 font-display text-lg font-bold">
+    <span className="text-status-success">+{todayStats.dailyXpEarned}</span>
+    <span className="text-txt-secondary">/</span>
+    <span className="text-status-danger">-{todayStats.dailyXpDeducted}</span>
+  </div>
+  <p className="mt-1 text-xs text-txt-secondary">Current {resetTimeLabel} cycle</p>
+</GlassCard>
 
         <GlassCard className="p-4">
           <p className="text-xs text-txt-secondary">Today’s Net XP</p>

@@ -1,7 +1,10 @@
-export function getTodayIsoDate(resetHour = 5, resetMinute = 30) {
+export function getTodayIsoDate(resetTimeStr = '05:30:00') {
+  const [hourStr = '5', minuteStr = '30'] = (resetTimeStr || '05:30:00').split(':');
+  const resetHour = Number(hourStr);
+  const resetMinute = Number(minuteStr);
+
   const now = new Date();
   const activeCycleDate = new Date(now);
-
   const isBeforeReset =
     now.getHours() < resetHour ||
     (now.getHours() === resetHour && now.getMinutes() < resetMinute);

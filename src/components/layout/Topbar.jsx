@@ -2,10 +2,12 @@ import { Flame, Menu, Plus, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import { useUiStore } from '../../store/uiStore';
+import { formatTimeShort } from '../../utils/formatters';
 
 export default function Topbar() {
-  const { user } = useAuthStore();
+  const { user, settings } = useAuthStore();
   const { setMobileMenuOpen } = useUiStore();
+  const resetTimeLabel = formatTimeShort(settings?.cycleResetTime || '05:30:00');
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-white/10 bg-[#090B16]/80 px-4 backdrop-blur-xl sm:px-6">
@@ -17,9 +19,9 @@ export default function Topbar() {
           <Menu className="h-5 w-5" />
         </button>
         <div className="hidden sm:block">
-          <p className="text-xs text-txt-secondary">Daily Reset · 05:30 AM</p>
+          <p className="text-xs text-txt-secondary">Daily Reset · {resetTimeLabel}</p>
           <p className="font-display text-sm font-semibold text-txt-primary">
-            {user?.timezone || 'Asia/Kolkata'}
+            {settings?.timezone || user?.timezone || 'Asia/Kolkata'}
           </p>
         </div>
       </div>
