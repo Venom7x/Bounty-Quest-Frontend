@@ -1,5 +1,4 @@
-import { Check, Clock, Pencil, Play, RotateCcw, Timer, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Check, Clock, Play, RotateCcw, Timer, X } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import {
   DIFFICULTY_STYLES,
@@ -136,15 +135,6 @@ export default function QuestCard({ quest, onStart, onComplete, onCancel, onUndo
               Undo
             </button>
           )}
-
-          <Link
-            to={`/quests/${quest.taskId}/edit`}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-txt-secondary transition hover:border-brand-cyan/40 hover:bg-white/[0.08] hover:text-white"
-            title="Edit quest"
-          >
-            <Pencil className="h-3.5 w-3.5" />
-            Edit
-          </Link>
         </div>
       </div>
     </div>
