@@ -31,7 +31,7 @@ import { formatDateTime, formatTimeShort } from '../../utils/formatters';
 
 export default function DashboardPage() {
   const settings = useAuthStore((s) => s.settings);
-const resetTimeLabel = formatTimeShort(settings?.cycleResetTime || '05:30:00');
+  const resetTimeLabel = formatTimeShort(settings?.cycleResetTime || '05:30:00');
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -82,6 +82,19 @@ const resetTimeLabel = formatTimeShort(settings?.cycleResetTime || '05:30:00');
     }
   };
 
+  const handleUndoQuest = async (quest) => {
+    try {
+      const res = await questService.undoCompleteQuest(quest.occurrenceId);
+      if (res?.xpResult) {
+        handleXpFeedback(res.xpResult, `Undid completion: ${quest.title}`);
+      } else {
+        addToast({ type: 'info', title: 'Quest Reopened', message: quest.title });
+      }
+      await loadDashboard();
+    } catch (err) {
+      addToast({ type: 'danger', title: 'Undo Failed', message: err.message });
+    }
+  };
   const handleHabitCheckin = async (item, status) => {
     try {
       const res = await habitService.submitCheckin(item.taskId, {
@@ -193,21 +206,20 @@ const resetTimeLabel = formatTimeShort(settings?.cycleResetTime || '05:30:00');
         </GlassCard>
 
         <GlassCard className="p-4">
-  <p className="text-xs text-txt-secondary">Daily XP Earned / Lost</p>
-  <div className="mt-1.5 flex items-center gap-2 font-display text-lg font-bold">
-    <span className="text-status-success">+{todayStats.dailyXpEarned}</span>
-    <span className="text-txt-secondary">/</span>
-    <span className="text-status-danger">-{todayStats.dailyXpDeducted}</span>
-  </div>
-  <p className="mt-1 text-xs text-txt-secondary">Current {resetTimeLabel} cycle</p>
-</GlassCard>
+          <p className="text-xs text-txt-secondary">Daily XP Earned / Lost</p>
+          <div className="mt-1.5 flex items-center gap-2 font-display text-lg font-bold">
+            <span className="text-status-success">+{todayStats.dailyXpEarned}</span>
+            <span className="text-txt-secondary">/</span>
+            <span className="text-status-danger">-{todayStats.dailyXpDeducted}</span>
+          </div>
+          <p className="mt-1 text-xs text-txt-secondary">Current {resetTimeLabel} cycle</p>
+        </GlassCard>
 
         <GlassCard className="p-4">
           <p className="text-xs text-txt-secondary">Today’s Net XP</p>
           <p
-            className={`mt-1 font-display text-2xl font-bold ${
-              todayStats.netXpChange >= 0 ? 'text-status-success' : 'text-status-danger'
-            }`}
+            className={`mt-1 font-display text-2xl font-bold ${todayStats.netXpChange >= 0 ? 'text-status-success' : 'text-status-danger'
+              }`}
           >
             {todayStats.netXpChange >= 0 ? `+${todayStats.netXpChange}` : todayStats.netXpChange} XP
           </p>
@@ -248,6 +260,7 @@ const resetTimeLabel = formatTimeShort(settings?.cycleResetTime || '05:30:00');
                   onStart={handleStartQuest}
                   onComplete={handleCompleteQuest}
                   onCancel={handleCancelQuest}
+                  onUndo={handleUndoQuest}
                 />
               ))}
             </div>

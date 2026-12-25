@@ -1,123 +1,151 @@
-import { Ban, CheckCircle2, Clock, Loader2, Play } from 'lucide-react';
-import { useState } from 'react';
+import { Check, Clock, Pencil, Play, RotateCcw, Timer, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { DIFFICULTY_STYLES, PRIORITY_STYLES, STATUS_STYLES, formatTimeShort } from '../../utils/formatters';
-import XpIndicator from '../player/XpIndicator';
+import { useAuthStore } from '../../store/authStore';
+import {
+  DIFFICULTY_STYLES,
+  PRIORITY_STYLES,
+  STATUS_STYLES,
+  formatTimeShort,
+  getTodayIsoDate,
+} from '../../utils/formatters';
 
-export default function QuestCard({ quest, onStart, onComplete, onCancel }) {
-  const [busyAction, setBusyAction] = useState(null);
-  const actionable = quest.status === 'PENDING' || quest.status === 'IN_PROGRESS';
-
-  const runAction = async (name, fn) => {
-    if (!fn) return;
-    setBusyAction(name);
-    try {
-      await fn(quest);
-    } finally {
-      setBusyAction(null);
-    }
-  };
+export default function QuestCard({ quest, onStart, onComplete, onCancel, onUndo }) {
+  const settings = useAuthStore((s) => s.settings);
+  const currentCycleDate = getTodayIsoDate(settings?.cycleResetTime);
+  const isCurrentCycle = !quest.scheduledDate || quest.scheduledDate === currentCycleDate;
+  const isActionable = quest.status === 'PENDING' || quest.status === 'IN_PROGRESS';
+  const canUndo = quest.status === 'COMPLETED' && isCurrentCycle && Boolean(onUndo);
 
   return (
-    <div
-      className={`glass-card-hover flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center ${
-        quest.status === 'COMPLETED'
-          ? 'border-status-success/30 bg-status-success/[0.04]'
-          : quest.status === 'MISSED'
-          ? 'border-status-danger/30 bg-status-danger/[0.04]'
-          : ''
-      }`}
-    >
-      <div className="min-w-0 flex-1 space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className="inline-block h-2.5 w-2.5 rounded-full"
-            style={{ backgroundColor: quest.categoryColor || '#8B5CF6' }}
-          />
-          <span className="text-xs font-medium text-txt-secondary">{quest.categoryName}</span>
-          <span className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold uppercase ${DIFFICULTY_STYLES[quest.difficulty]}`}>
-            {quest.difficulty}
-          </span>
-          <span className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold uppercase ${STATUS_STYLES[quest.status]}`}>
-            {quest.status.replace('_', ' ')}
-          </span>
-          <span className={`text-[11px] font-medium ${PRIORITY_STYLES[quest.priority]}`}>
-            · {quest.priority}
-          </span>
-        </div>
+    <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4 transition hover:border-brand-purple/35 hover:bg-white/[0.06]">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                STATUS_STYLES[quest.status] || STATUS_STYLES.PENDING
+              }`}
+            >
+              {quest.status.replace('_', ' ')}
+            </span>
 
-        <div>
-          <Link
-            to={`/quests/${quest.taskId}`}
-            className={`font-display text-base font-semibold transition hover:text-brand-cyan ${
-              quest.status === 'COMPLETED' ? 'text-status-success line-through decoration-status-success/60' : 'text-txt-primary'
+            {quest.difficulty && (
+              <span
+                className={`rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase ${
+                  DIFFICULTY_STYLES[quest.difficulty] || DIFFICULTY_STYLES.MEDIUM
+                }`}
+              >
+                {quest.difficulty}
+              </span>
+            )}
+
+            {quest.categoryName && (
+              <span className="rounded-md border border-white/10 bg-white/[0.05] px-2 py-0.5 text-[10px] font-medium text-txt-secondary">
+                {quest.categoryName}
+              </span>
+            )}
+
+            {quest.priority && (
+              <span className={`text-[10px] font-bold uppercase ${PRIORITY_STYLES[quest.priority] || ''}`}>
+                {quest.priority}
+              </span>
+            )}
+          </div>
+
+          <h3
+            className={`font-display text-sm font-bold text-white sm:text-base ${
+              quest.status === 'COMPLETED' || quest.status === 'CANCELLED'
+                ? 'text-txt-secondary line-through'
+                : ''
             }`}
           >
             {quest.title}
-          </Link>
+          </h3>
+
           {quest.description && (
-            <p className="mt-0.5 line-clamp-1 text-xs text-txt-secondary">{quest.description}</p>
+            <p className="line-clamp-2 text-xs text-txt-secondary">{quest.description}</p>
           )}
-        </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-xs text-txt-secondary">
-          <XpIndicator reward={quest.xpReward} penalty={quest.xpPenalty} compact />
-          {quest.deadlineTime && (
-            <span className="inline-flex items-center gap-1">
-              <Clock className="h-3.5 w-3.5 text-brand-cyan" />
-              Due {formatTimeShort(quest.deadlineTime)}
-            </span>
-          )}
-          {quest.estimatedMinutes && <span>~{quest.estimatedMinutes} min</span>}
-        </div>
-      </div>
+          <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
+            <span className="font-semibold text-status-success">+{quest.xpReward} XP</span>
+            <span className="font-semibold text-status-danger">-{quest.xpPenalty} XP miss</span>
 
-      {/* Action Controls */}
-      <div className="flex shrink-0 items-center gap-2">
-        {actionable ? (
-          <>
-            {quest.status === 'PENDING' && onStart && (
-              <button
-                onClick={() => runAction('start', onStart)}
-                disabled={Boolean(busyAction)}
-                className="btn-ghost px-3 py-2 text-xs"
-                title="Mark In Progress"
-              >
-                {busyAction === 'start' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5 text-brand-cyan" />}
-                Start
-              </button>
+            {quest.deadlineTime && (
+              <span className="inline-flex items-center gap-1 text-status-warning">
+                <Clock className="h-3.5 w-3.5" />
+                Due {formatTimeShort(quest.deadlineTime)}
+              </span>
             )}
-            {onComplete && (
-              <button
-                onClick={() => runAction('complete', onComplete)}
-                disabled={Boolean(busyAction)}
-                className="btn-success px-3.5 py-2 text-xs"
-              >
-                {busyAction === 'complete' ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                )}
-                Complete
-              </button>
+
+            {quest.estimatedMinutes && (
+              <span className="inline-flex items-center gap-1 text-txt-secondary">
+                <Timer className="h-3.5 w-3.5" />
+                {quest.estimatedMinutes}m
+              </span>
             )}
-            {onCancel && (
-              <button
-                onClick={() => runAction('cancel', onCancel)}
-                disabled={Boolean(busyAction)}
-                className="rounded-xl border border-white/10 p-2 text-txt-secondary transition hover:border-status-danger/40 hover:text-status-danger"
-                title="Cancel quest (0 XP penalty)"
-              >
-                {busyAction === 'cancel' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Ban className="h-3.5 w-3.5" />}
-              </button>
-            )}
-          </>
-        ) : (
-          <div className="text-right text-xs font-semibold">
-            {quest.xpAwarded > 0 && <XpIndicator amount={quest.xpAwarded} />}
-            {quest.xpDeducted > 0 && <XpIndicator amount={-quest.xpDeducted} />}
           </div>
-        )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+          {isActionable && (
+            <>
+              {quest.status === 'PENDING' && onStart && (
+                <button
+                  type="button"
+                  onClick={() => onStart(quest)}
+                  className="btn-ghost px-3 py-1.5 text-xs"
+                >
+                  <Play className="h-3.5 w-3.5" />
+                  Start
+                </button>
+              )}
+
+              {onComplete && (
+                <button
+                  type="button"
+                  onClick={() => onComplete(quest)}
+                  className="btn-success px-3 py-1.5 text-xs"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                  Complete
+                </button>
+              )}
+
+              {onCancel && (
+                <button
+                  type="button"
+                  onClick={() => onCancel(quest)}
+                  className="btn-ghost px-2.5 py-1.5 text-xs text-txt-secondary hover:text-status-danger"
+                  title="Cancel today without XP penalty"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  Cancel
+                </button>
+              )}
+            </>
+          )}
+
+          {canUndo && (
+            <button
+              type="button"
+              onClick={() => onUndo(quest)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-status-warning/35 bg-status-warning/10 px-3 py-1.5 text-xs font-semibold text-status-warning transition hover:bg-status-warning/20"
+              title="Undo completion and reverse XP"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Undo
+            </button>
+          )}
+
+          <Link
+            to={`/quests/${quest.taskId}/edit`}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-txt-secondary transition hover:border-brand-cyan/40 hover:bg-white/[0.08] hover:text-white"
+            title="Edit quest"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            Edit
+          </Link>
+        </div>
       </div>
     </div>
   );
