@@ -20,5 +20,13 @@ export const questService = {
   startQuest: (occurrenceId) => api.patch(`/quests/${occurrenceId}/start`).then((r) => r.data),
   completeQuest: (occurrenceId) =>
     api.patch(`/quests/${occurrenceId}/complete`).then((r) => r.data),
-  cancelQuest: (occurrenceId) => api.patch(`/quests/${occurrenceId}/cancel`).then((r) => r.data),
+  completeQuest: (occurrenceId) =>
+    api.patch(`/quests/${occurrenceId}/complete`).then((res) => res.data),
+
+  undoCompleteQuest: (occurrenceId) =>
+    api.patch(`/quests/${occurrenceId}/undo`).then((res) => res.data),
+
+  cancelQuest: (occurrenceId) =>
+    api.patch(`/quests/${occurrenceId}/cancel`).then((res) => res.data),
+
 };
