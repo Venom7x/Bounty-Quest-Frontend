@@ -10,9 +10,14 @@ import { habitService } from '../../services/habitService';
 import { questService } from '../../services/questService';
 import { useUiStore } from '../../store/uiStore';
 import { getTodayIsoDate, shiftIsoDate } from '../../utils/formatters';
-
+import { useAuthStore } from '../../store/authStore';
+import { formatCycleWindow, getTodayIsoDate, shiftIsoDate } from '../../utils/formatters';
+  
 export default function DailyQuestsPage() {
-  const [date, setDate] = useState(getTodayIsoDate());
+  const settings = useAuthStore((s) => s.settings);
+  const resetTime = settings?.cycleResetTime || '05:30:00';
+  const cycleWindowLabel = formatCycleWindow(resetTime);
+  const [date, setDate] = useState(() => getTodayIsoDate(resetTime));
   const [items, setItems] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -28,7 +33,7 @@ export default function DailyQuestsPage() {
     priority: 'MEDIUM',
     deadlineTime: '',
   });
-
+  
   const { addToast, handleXpFeedback } = useUiStore();
 
   const loadDaily = useCallback(async () => {
@@ -87,7 +92,7 @@ export default function DailyQuestsPage() {
           <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-white">
             <Flame className="h-6 w-6 text-brand-purple" /> Daily Quests
           </h1>
-          <p className="text-sm text-txt-secondary">05:30 AM – 05:29:59 AM cycle evaluation</p>
+          <p className="text-sm text-txt-secondary">{cycleWindowLabel} cycle evaluation</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

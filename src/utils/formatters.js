@@ -73,3 +73,23 @@ export const STATUS_STYLES = {
   PERFORMED: 'border-status-danger/40 bg-status-danger/15 text-status-danger',
   EXCUSED: 'border-status-warning/40 bg-status-warning/15 text-status-warning',
 };
+
+export function formatCycleWindow(resetTimeStr = '05:30:00') {
+  const [hStr = '5', mStr = '30', sStr = '0'] = (resetTimeStr || '05:30:00').split(':');
+  const startHour = Number(hStr);
+  const startMin = Number(mStr);
+  const startSec = Number(sStr);
+
+  const startLabel = formatTimeShort(
+    `${String(startHour).padStart(2, '0')}:${String(startMin).padStart(2, '0')}`
+  );
+
+  const totalSeconds = (startHour * 3600 + startMin * 60 + startSec - 1 + 86400) % 86400;
+  const endHour = Math.floor(totalSeconds / 3600);
+  const endMin = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+  const endSec = String(totalSeconds % 60).padStart(2, '0');
+  const endSuffix = endHour >= 12 ? 'PM' : 'AM';
+  const endH12 = endHour % 12 || 12;
+
+  return `${startLabel} – ${endH12}:${endMin}:${endSec} ${endSuffix}`;
+}
